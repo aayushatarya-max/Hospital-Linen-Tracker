@@ -4,6 +4,7 @@
 using namespace std;
 
 const int CATEGORY_COUNT = 3;
+const int WARD_COUNT = 3;
 
 class Linen {
 private:
@@ -20,13 +21,33 @@ public:
 class Ward {
 private:
     string name;
-    int stock;
+    int stock[CATEGORY_COUNT];
 
 public:
-    Ward(string n, int s) : name(n), stock(s) {}
+    Ward(string n, int sheets, int covers, int blankets)
+        : name(n), stock{sheets, covers, blankets} {}
 
-    void display() const {
-        cout << "Ward: " << name << " | Stock: " << stock << '\n';
+    string getName() const { return name; }
+    int getStock(int category) const { return stock[category]; }
+
+    bool removeStock(int category, int quantity) {
+        if (quantity <= 0 || quantity > stock[category]) return false;
+        stock[category] -= quantity;
+        return true;
+    }
+
+    bool addStock(int category, int quantity) {
+        if (quantity <= 0) return false;
+        stock[category] += quantity;
+        return true;
+    }
+
+    void display(const Linen categories[]) const {
+        cout << "Ward: " << name << '\n';
+        for (int i = 0; i < CATEGORY_COUNT; i++) {
+            cout << "  " << categories[i].getName() << " | stock " << stock[i]
+                 << " | par " << categories[i].getParLevel() << '\n';
+        }
     }
 };
 
@@ -34,12 +55,16 @@ int main() {
     const Linen categories[CATEGORY_COUNT] = {
         {"Bedsheets", 20}, {"Pillow covers", 15}, {"Blankets", 10}
     };
-    Ward w1("ICU", 20);
-    Ward w2("General", 30);
-    w1.display();
-    w2.display();
-    for (int i = 0; i < CATEGORY_COUNT; i++) {
-        cout << categories[i].getName() << " | par " << categories[i].getParLevel() << '\n';
-    }
+    Ward wards[WARD_COUNT] = {
+        {"ICU", 20, 15, 10}, {"General", 30, 20, 12}, {"Emergency", 22, 18, 10}
+    };
+    for (int i = 0; i < WARD_COUNT; i++) wards[i].display(categories);
+
+    // Exercise the two stock updates and restore the starting quantity.
+    wards[0].removeStock(0, 5);
+    cout << "ICU bedsheets after removing 5: " << wards[0].getStock(0) << '\n';
+    wards[0].addStock(0, 5);
+    cout << "ICU bedsheets after adding 5: " << wards[0].getStock(0) << '\n';
+    if (!wards[0].removeStock(0, 21)) cout << "Removal of 21 rejected.\n";
     return 0;
 }
